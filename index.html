@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Monedas</title>
+    <!-- Use basic google font similar to the design - Inter is a safe premium default -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Divisas Globales, <span>Fluidez</span> Financiera.</h1>
+            <p>Tasas de mercado en tiempo real con datos de alta claridad. Conversiones precisas para el observatorio moderno.</p>
+        </header>
+
+        <main class="app-main">
+            <!-- Converter Card -->
+            <section class="card converter-card">
+                <div class="converter-inputs">
+                    <!-- From -->
+                    <div class="input-group">
+                        <label for="amount-from" class="input-label">DE</label>
+                        <div class="input-control">
+                            <div class="currency-selector">
+                                <!-- Placeholders for flags, usually best handled with CSS or inline SVGs if available, or text if not. -->
+                                <span class="flag-icon" id="flag-from"></span>
+                                <select id="currency-from" class="currency-select">
+                                    <option value="USD" selected>USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="JPY">JPY</option>
+                                    <option value="CAD">CAD</option>
+                                    <option value="AUD">AUD</option>
+                                </select>
+                            </div>
+                            <input type="number" id="amount-from" class="amount-input" value="1000.00" min="0" step="any">
+                        </div>
+                    </div>
+
+                    <!-- To -->
+                    <div class="input-group">
+                        <label for="amount-to" class="input-label">A</label>
+                        <div class="input-control">
+                            <div class="currency-selector">
+                                <span class="flag-icon" id="flag-to"></span>
+                                <select id="currency-to" class="currency-select">
+                                    <option value="USD">USD</option>
+                                    <option value="EUR" selected>EUR</option>
+                                    <option value="GBP">GBP</option>
+                                    <option value="JPY">JPY</option>
+                                    <option value="CAD">CAD</option>
+                                    <option value="AUD">AUD</option>
+                                </select>
+                            </div>
+                            <!-- Output amount is calculated, no need to be input-able based on design, but we make it input to allow two-way if needed. Typically it's just visually updated or read-only if real-time based on FROM. The design just shows the number in blue. -->
+                            <!-- To match design, the right side is just the converted amount, but it can be an input or span. Making it an input for potential two-way binding. -->
+                            <input type="number" id="amount-to" class="amount-input amount-output" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="live-rate-display">
+                    <p class="rate-info">
+                        <span class="dot"></span> Tasa de mercado: <span id="rate-base">1 USD</span> = <span id="rate-target">0.8633 EUR</span>
+                    </p>
+                    <div class="large-result">
+                        <span id="large-result-amount">924.50</span>
+                        <span id="large-result-currency">EUR</span>
+                    </div>
+                    <div id="loading-indicator" class="loading-indicator hidden">Actualizando tasas...</div>
+                    <div id="error-message" class="error-message hidden">Error de red. Usando datos locales.</div>
+                </div>
+            </section>
+
+            <!-- Conversion History Accordion -->
+            <section class="card history-accordion">
+                <button class="accordion-header" id="history-toggle">
+                    <span class="history-icon">&#8635;</span> <!-- Placeholder icon -->
+                    <span>Historial de Conversiones</span>
+                    <span class="chevron" id="history-chevron">&#8964;</span>
+                </button>
+                <div class="accordion-content hidden" id="history-content">
+                    <ul id="history-list" class="history-list">
+                        <!-- History items will be inserted here via JS -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Static Widgets (Market Pulse, Top Pairs, Market Insight) -->
+            <!-- Adding these based on design constraints, they might be purely visual to match the screenshot -->
+            <section class="card market-pulse">
+                <header class="widget-header">
+                    <div class="widget-title">
+                        <h2>Pulso del Mercado</h2>
+                        <p>Acción del precio USD a EUR • Últimas 24 horas</p>
+                    </div>
+                    <div class="widget-controls">
+                        <button class="btn-timeframe active">24H</button>
+                        <button class="btn-timeframe">7D</button>
+                    </div>
+                </header>
+                <div class="chart-placeholder" id="market-pulse-chart">
+                    <!-- Bars will be generated via JS -->
+                </div>
+            </section>
+
+            <section class="card top-pairs">
+                <h2 class="widget-title-small"><span class="icon-star">&#9733;</span> Pares Principales</h2>
+                <div class="pairs-grid" id="top-pairs-grid">
+                    <!-- Pairs will be updated via JS -->
+                    <div class="pair-item">
+                        <span class="pair-label">GBP / USD</span>
+                        <span class="pair-value" id="pair-gbp-usd">...</span>
+                        <span class="pair-change positive">+0.00%</span>
+                    </div>
+                    <div class="pair-item">
+                        <span class="pair-label">JPY / USD</span>
+                        <span class="pair-value" id="pair-jpy-usd">...</span>
+                        <span class="pair-change negative">-0.00%</span>
+                    </div>
+                    <div class="pair-item">
+                        <span class="pair-label">CAD / USD</span>
+                        <span class="pair-value" id="pair-cad-usd">...</span>
+                        <span class="pair-change positive">+0.00%</span>
+                    </div>
+                </div>
+            </section>
+
+
+        </main>
+
+        <footer class="app-footer">
+            <p>ÚLTIMA ACTUALIZACIÓN: <span id="last-updated">24 OCT, 2023 14:02 UTC</span></p>
+            <nav class="footer-nav">
+                <a href="#">TÉRMINOS</a>
+                <a href="#">PRIVACIDAD</a>
+                <a href="#">FUENTES DE DATOS</a>
+            </nav>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
